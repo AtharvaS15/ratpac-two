@@ -32,7 +32,7 @@ bool SimpleEnergy::Configure(RAT::DBLinkPtr) {
 
   RAT::DBLinkPtr calibration = RAT::DB::Get()->GetLink("SIMPLE_ENERGY", "", run->GetID());
 
-  //get the initial position (p0) and slope (p1), Q = p0 + p1E
+  //get the charge intercept (p0) and slope (p1), Q = p0 + p1E
   p0 = calibration->GetD("p0");
   p1 = calibration->GetD("p1");
   npmts = calibration->GetD("npmts");
@@ -58,6 +58,8 @@ void SimpleEnergy::Execute(ParamSet& params) {
   energy.status = ParamStatus::FIXED;
   energy.fit_valid = false;
   energy.value = INVALID;
+
+  //if no active pmts, keep invalid
   if (active_pmts == 0) return;
 
   const EventInput input(*input_handler);
@@ -65,8 +67,11 @@ void SimpleEnergy::Execute(ParamSet& params) {
   if (!ev) return;
 
   const auto pmtIDs = ev->GetAllCleanedDigitPMTIDs();
+ 
+  //if no hits, keep invalid
   if (pmtIDs.empty()) return;
 
+  //sum the total integrated charge
   double total_charge = 0.0;
   for (int id : pmtIDs) {
     RAT::DS::DigitPMT* digitpmt = ev->GetOrCreateDigitPMT(id);
@@ -75,6 +80,7 @@ void SimpleEnergy::Execute(ParamSet& params) {
     total_charge += charge;
   }
 
+  // Convert total charge to energy from linear fit, accounting for number of active channels
   const double estimate = (total_charge - p0) / p1 * (npmts / active_pmts);
   if (std::isfinite(estimate)) {
     energy.value = estimate;
