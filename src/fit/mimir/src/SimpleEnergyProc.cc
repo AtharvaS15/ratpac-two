@@ -43,7 +43,7 @@ bool SimpleEnergy::Configure(RAT::DBLinkPtr) {
   const auto* pmt_info = run->GetPMTInfo();
   const auto* channel_status = run->GetChannelStatus();
 
-  //if the pmt is an excluded type skip, otherwise increment to get the total number of online pmts
+  //if the pmt is an excluded type skip, otherwise increment to get the total number of active pmts
   for (int id = 0; id < pmt_info->GetPMTCount(); ++id) {
     const int type = pmt_info->GetType(id);
     if (std::find(excluded_pmt_types.begin(), excluded_pmt_types.end(), type) != excluded_pmt_types.end()) continue;
