@@ -3,6 +3,7 @@ add_library(mimir OBJECT
   src/FitMimirProc.cc
   src/PMTTypeTimeResidualPDF.cc
   src/PMTTypeCosAlphaPDF.cc
+  src/SimpleEnergyProc.cc
   src/ParamSet.cc
   src/FitStep.cc
   src/RootOptimizer.cc
